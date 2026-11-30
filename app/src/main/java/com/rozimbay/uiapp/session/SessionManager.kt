@@ -6,10 +6,15 @@ data class SavedSession(
     val token: String,
     val fullName: String,
     val phone: String,
+    val role: String,
+    val status: String,
     val balance: Double,
     val notificationsEnabled: Boolean,
     val language: String
-)
+) {
+    val isAdmin: Boolean
+        get() = role.equals("admin", ignoreCase = true)
+}
 
 class SessionManager(context: Context) {
 
@@ -19,6 +24,8 @@ class SessionManager(context: Context) {
         token: String,
         fullName: String,
         phone: String,
+        role: String,
+        status: String,
         balance: Double,
         notificationsEnabled: Boolean = true,
         language: String = "uz"
@@ -27,6 +34,8 @@ class SessionManager(context: Context) {
             .putString("token", token)
             .putString("full_name", fullName)
             .putString("phone", phone)
+            .putString("role", role)
+            .putString("status", status)
             .putString("balance", balance.toString())
             .putBoolean("notifications_enabled", notificationsEnabled)
             .putString("language", language)
@@ -55,6 +64,8 @@ class SessionManager(context: Context) {
             token = token,
             fullName = prefs.getString("full_name", "Foydalanuvchi") ?: "Foydalanuvchi",
             phone = prefs.getString("phone", "") ?: "",
+            role = prefs.getString("role", "user") ?: "user",
+            status = prefs.getString("status", "active") ?: "active",
             balance = balanceStr.toDoubleOrNull() ?: 0.0,
             notificationsEnabled = prefs.getBoolean("notifications_enabled", true),
             language = prefs.getString("language", "uz") ?: "uz"
