@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.Icon
@@ -32,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.rozimbay.uiapp.session.SavedSession
 import com.rozimbay.uiapp.session.SessionManager
+import com.rozimbay.uiapp.ui.admin.AdminScreen
 import com.rozimbay.uiapp.ui.auth.LoginScreen
 import com.rozimbay.uiapp.ui.auth.RegisterScreen
 import com.rozimbay.uiapp.ui.home.HomeScreen
@@ -52,6 +55,7 @@ private enum class AuthRoute {
 
 private enum class MainTab {
     HOME,
+    ADMIN,
     PROFILE
 }
 
@@ -80,8 +84,9 @@ private fun AppRoot(sessionManager: SessionManager) {
             AuthRoute.LOGIN -> LoginScreen(
                 sessionManager = sessionManager,
                 onLoginSuccess = {
-                    activeSession = sessionManager.getSession()
-                    selectedTab = MainTab.HOME
+                    val loaded = sessionManager.getSession()
+                    activeSession = loaded
+                    selectedTab = if (loaded?.isAdmin == true) MainTab.ADMIN else MainTab.HOME
                 },
                 onNavigateToRegister = { authRoute = AuthRoute.REGISTER }
             )
@@ -130,6 +135,32 @@ private fun AppRoot(sessionManager: SessionManager) {
                     )
                 )
 
+                if (currentSession.isAdmin) {
+                    NavigationBarItem(
+                        selected = selectedTab == MainTab.ADMIN,
+                        onClick = { selectedTab = MainTab.ADMIN },
+                        icon = {
+                            Icon(
+                                imageVector = if (selectedTab == MainTab.ADMIN) Icons.Rounded.AdminPanelSettings else Icons.Outlined.AdminPanelSettings,
+                                contentDescription = "Admin"
+                            )
+                        },
+                        label = {
+                            Text(
+                                text = "Admin",
+                                fontWeight = if (selectedTab == MainTab.ADMIN) FontWeight.SemiBold else FontWeight.Normal
+                            )
+                        },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = VioletPrimary,
+                            selectedTextColor = VioletPrimary,
+                            indicatorColor = VioletSoft,
+                            unselectedIconColor = TextSecondary,
+                            unselectedTextColor = TextSecondary
+                        )
+                    )
+                }
+
                 NavigationBarItem(
                     selected = selectedTab == MainTab.PROFILE,
                     onClick = { selectedTab = MainTab.PROFILE },
@@ -167,7 +198,19 @@ private fun AppRoot(sessionManager: SessionManager) {
                 .padding(innerPadding)
         ) {
             when (selectedTab) {
-                MainTab.HOME -> HomeScreen(userName = currentSession.fullName)
+                MainTab.HOME -> HomeScreen(
+                    token = currentSession.token,
+                    userName = currentSession.fullName
+                )
+
+                MainTab.ADMIN -> {
+                    if (currentSession.isAdmin) {
+                        AdminScreen(token = currentSession.token)
+                    } else {
+                        HomeScreen(token = currentSession.token, userName = currentSession.fullName)
+                    }
+                }
+
                 MainTab.PROFILE -> ProfileScreen(
                     session = currentSession,
                     sessionManager = sessionManager,
