@@ -1,7 +1,6 @@
 package com.rozimbay.uiapp.ui.auth
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PhoneAndroid
@@ -42,7 +42,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rozimbay.uiapp.network.ApiClient
@@ -218,6 +217,8 @@ fun LoginScreen(
                                         token = res.data.token,
                                         fullName = user?.fullName?.ifBlank { "Foydalanuvchi" } ?: "Foydalanuvchi",
                                         phone = user?.phone?.ifBlank { cleanPhone } ?: cleanPhone,
+                                        role = user?.role?.ifBlank { "user" } ?: "user",
+                                        status = user?.status?.ifBlank { "active" } ?: "active",
                                         balance = user?.balance ?: 0.0,
                                         notificationsEnabled = user?.notificationsEnabled ?: true,
                                         language = user?.language?.ifBlank { "uz" } ?: "uz"
