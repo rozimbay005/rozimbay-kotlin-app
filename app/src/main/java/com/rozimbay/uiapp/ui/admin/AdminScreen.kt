@@ -1,7 +1,7 @@
 package com.rozimbay.uiapp.ui.admin
 
+import android.graphics.Color as AndroidColor
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -64,7 +63,6 @@ import com.rozimbay.uiapp.network.ApiClient
 import com.rozimbay.uiapp.network.CreateStoryRequest
 import com.rozimbay.uiapp.network.DeleteStoryRequest
 import com.rozimbay.uiapp.network.UserProfileDto
-import com.rozimbay.uiapp.ui.profile.formatSom
 import com.rozimbay.uiapp.ui.theme.DangerRed
 import com.rozimbay.uiapp.ui.theme.MintTint
 import com.rozimbay.uiapp.ui.theme.PeachTint
@@ -75,6 +73,17 @@ import com.rozimbay.uiapp.ui.theme.TextSecondary
 import com.rozimbay.uiapp.ui.theme.VioletPrimary
 import com.rozimbay.uiapp.ui.theme.VioletSoft
 import kotlinx.coroutines.launch
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
+import java.util.Locale
+
+private fun formatAdminSom(amount: Double): String {
+    val symbols = DecimalFormatSymbols(Locale.US).apply {
+        groupingSeparator = ' '
+    }
+    val formatter = DecimalFormat("#,##0", symbols)
+    return "${formatter.format(amount)} so'm"
+}
 
 @Composable
 fun AdminScreen(token: String) {
@@ -95,6 +104,8 @@ fun AdminScreen(token: String) {
                 val res = ApiClient.service.getAdminDashboard("Bearer $token", q.trim())
                 if (res.success && res.data != null) {
                     dashboard = res.data
+                } else if (res.message != null) {
+                    banner = false to res.message
                 }
             } catch (e: Exception) {
                 banner = false to "Yuklash xatosi: ${e.localizedMessage ?: "Xatolik"}"
@@ -156,7 +167,6 @@ fun AdminScreen(token: String) {
             }
         }
 
-        // STATISTIKA KARTALARI
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -186,7 +196,7 @@ fun AdminScreen(token: String) {
                 icon = Icons.Rounded.AccountBalanceWallet,
                 iconBg = PeachTint,
                 label = "Jami balans",
-                value = formatSom(dashboard.stats.totalBalance)
+                value = formatAdminSom(dashboard.stats.totalBalance)
             )
             StatMiniCard(
                 modifier = Modifier.weight(1f),
@@ -197,7 +207,6 @@ fun AdminScreen(token: String) {
             )
         }
 
-        // STORI QO'SHISH BLOKI
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(22.dp),
@@ -268,7 +277,6 @@ fun AdminScreen(token: String) {
             }
         }
 
-        // FOYDALANUVCHILARNI QIDIRISH VA BOSHQARISH
         Text(
             text = "Foydalanuvchilar boshqaruvi",
             fontSize = 16.sp,
@@ -321,7 +329,7 @@ fun AdminScreen(token: String) {
                                 Text(u.fullName, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TextPrimary)
                                 Text(u.phone, fontSize = 12.sp, color = TextSecondary)
                                 Text(
-                                    text = "Balans: ${formatSom(u.balance)}",
+                                    text = "Balans: ${formatAdminSom(u.balance)}",
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = VioletPrimary
@@ -398,7 +406,6 @@ fun AdminScreen(token: String) {
         Spacer(modifier = Modifier.height(18.dp))
     }
 
-    // STORI YARATISH DIALOGI (SOATDA MUDDAT BILAN)
     if (showCreateStoryDialog) {
         val hourPresets = listOf(1, 6, 12, 24, 48)
         var title by remember { mutableStateOf("") }
@@ -508,7 +515,6 @@ fun AdminScreen(token: String) {
         )
     }
 
-    // BALANSNI O'ZGARTIRISH DIALOGI
     val targetBalUser = selectedUserForBalance
     if (targetBalUser != null) {
         var balText by remember { mutableStateOf(targetBalUser.balance.toLong().toString()) }
@@ -572,7 +578,6 @@ fun AdminScreen(token: String) {
         )
     }
 
-    // ISMNI TAHRIRLASH DIALOGI
     val targetNameUser = selectedUserForName
     if (targetNameUser != null) {
         var nameText by remember { mutableStateOf(targetNameUser.fullName) }
