@@ -73,6 +73,8 @@ fun ProfileScreen(
 
     var fullName by remember(session.fullName) { mutableStateOf(session.fullName) }
     var phone by remember(session.phone) { mutableStateOf(session.phone) }
+    var role by remember(session.role) { mutableStateOf(session.role) }
+    var status by remember(session.status) { mutableStateOf(session.status) }
     var balance by remember(session.balance) { mutableStateOf(session.balance) }
     var notificationsEnabled by remember(session.notificationsEnabled) { mutableStateOf(session.notificationsEnabled) }
     var languageCode by remember(session.language) { mutableStateOf(session.language) }
@@ -94,8 +96,13 @@ fun ProfileScreen(
                     val u = res.data
                     val updatedName = u.fullName.ifBlank { fullName }
                     val updatedPhone = u.phone.ifBlank { phone }
+                    val updatedRole = u.role.ifBlank { role }
+                    val updatedStatus = u.status.ifBlank { status }
+
                     fullName = updatedName
                     phone = updatedPhone
+                    role = updatedRole
+                    status = updatedStatus
                     balance = u.balance
                     notificationsEnabled = u.notificationsEnabled
                     languageCode = u.language.ifBlank { "uz" }
@@ -104,11 +111,22 @@ fun ProfileScreen(
                         token = session.token,
                         fullName = updatedName,
                         phone = updatedPhone,
+                        role = updatedRole,
+                        status = updatedStatus,
                         balance = balance,
                         notificationsEnabled = notificationsEnabled,
                         language = languageCode
                     )
-                    sessionManager.updateProfileData(updatedName, balance, notificationsEnabled, languageCode)
+                    sessionManager.saveSession(
+                        token = session.token,
+                        fullName = updatedName,
+                        phone = updatedPhone,
+                        role = updatedRole,
+                        status = updatedStatus,
+                        balance = balance,
+                        notificationsEnabled = notificationsEnabled,
+                        language = languageCode
+                    )
                     onSessionUpdated(nextSession)
                     if (showMessage) {
                         statusBanner = true to "Profil ma'lumotlari yangilandi."
