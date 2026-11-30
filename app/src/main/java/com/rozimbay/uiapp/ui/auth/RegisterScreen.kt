@@ -244,6 +244,8 @@ fun RegisterScreen(
                                         token = res.data.token,
                                         fullName = user?.fullName?.ifBlank { cleanName } ?: cleanName,
                                         phone = user?.phone?.ifBlank { cleanPhone } ?: cleanPhone,
+                                        role = user?.role?.ifBlank { "user" } ?: "user",
+                                        status = user?.status?.ifBlank { "active" } ?: "active",
                                         balance = user?.balance ?: 0.0,
                                         notificationsEnabled = user?.notificationsEnabled ?: true,
                                         language = user?.language?.ifBlank { "uz" } ?: "uz"
